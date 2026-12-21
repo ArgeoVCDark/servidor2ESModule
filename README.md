@@ -30,9 +30,10 @@ Instalar dependencias:
 
 npm install
 
+
 Ejecutar el servidor:
 
-node server.js
+node app.js
 
 ## Variables de entorno
 

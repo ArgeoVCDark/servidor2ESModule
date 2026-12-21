@@ -25,28 +25,34 @@ export default function (pool) {
 
 import { Router } from "express";
 import {
-    obtenerCita,
+    obtenerCitas,
     crearCita,
-    obteberCitaId,
+    obtenerCitaId,
     actualizarCitaFull,
     actualizarCita,
     eliminarCita
-} from "../controller/citas.controller.js";
+} from "../controllers/citas.controller.js";
 
 const router = Router();
 
 export default function (pool) {
-    router.get("/api", obtenerCitas(pol));
+    router.get("/citas", obtenerCitas(pool));
     router.post(
-        "/api",
+        "/citas" /*
         validarCaptcha,
-        validarCitaConLibreria(pool),
+        validarCitaConLibreria(pool),*/,
         crearCita(pool)
     );
-    router.get("/api", obtenerCitaId(pool));
-    router.patch("api", validarCitaConLibreria(pool), actualizarCita(pool));
-    router.put("/api", validarCitaConLibreria(pool), actualizarCitaFull(pool));
-    router.delete("/api", eliminarCita(pool));
+    router.get("/citas/:id", obtenerCitaId(pool));
+    router.patch(
+        "/citas/:id",
+        /*validarCitaConLibreria(pool),*/ actualizarCita(pool)
+    );
+    router.put(
+        "/citas/:id",
+        /*validarCitaConLibreria(pool),*/ actualizarCitaFull(pool)
+    );
+    router.delete("/citas/:id", eliminarCita(pool));
 
     return router;
 }

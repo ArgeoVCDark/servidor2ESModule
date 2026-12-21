@@ -71,10 +71,12 @@ import { fileURLToPath } from "url";
 import mysql from "mysql2/promise";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import { validarCaptcha } from "./../../../seguridad.js";
+import citasRouter from "./src/routes/citas.router.js";
+/*import { validarCaptcha } from "./../../../seguridad.js";
 import { validarCitaConLibreria } from "./../../../validarConLibreria.js";
+*/
 
-const app = xpress();
+const app = express();
 const port = process.env.PORT || 3000;
 
 const __filename = fileURLToPath(import.meta.url);
@@ -107,22 +109,24 @@ const limitador = rateLimit({
 });
 app.use("/api/", limitador);
 
-app.use(express.static(__dirname, "public"));
+app.use(express.static(path.join(__dirname, "public")));
 app.use(express.urlencoded({ extended: true }));
-app.use(express.join());
+app.use(express.json());
 
-app.get("/api", citasRouters(pool));
+app.use("/api", citasRouters(pool));
 
 app.use((req, res) => {
     res.status(404).send("<h1>404-Pagina no encontrada</h1>");
 });
 
-app.use((err, res, req, next) => {
+app.use((err, req, res, next) => {
     console.error("Error capturado en middleware global", err);
     res.status(500).json({
         ok: false,
-        mensaje: "Error intenno, intente mas tarde"
+        mensaje: "Error interno, intente más tarde"
     });
 });
 
-app.listen(port, `Servidor CRUD activado en http://localhost:${port}`);
+app.listen(port, () => {
+    console.log(`Servidor CRUD activado en http://localhost:${port}`);
+});

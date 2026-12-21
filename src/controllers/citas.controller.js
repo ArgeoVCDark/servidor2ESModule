@@ -85,105 +85,152 @@ export const eliminarCita = (pool)=> async (req, res) => {
 
 /*Solo contiene la logica de cada endpoint*/
 
+const COLUMNAS_PERMITIDAS = [
+    "id_vehiculo",
+    "id_creado_por",
+    "id_empleado",
+    "fecha_cita",
+    "estado",
+    "observaciones_tecnicas"
+];
+
 export const obtenerCitas = pool => async (req, res) => {
-    const [citas] = await pool.query(`SELECT * FROM citas`);
-    res.status(200).json({
+    const [citas] = await pool.query("SELECT * FROM citas");
+    return res.status(200).json({
         ok: true,
         datos: citas
     });
 };
+
 export const crearCita = pool => async (req, res) => {
-    const { nombre, telefono, email, servicio, falla } = req.body;
-    const querySql = `INSERT INTO citas (nombre, telefono, email, servicio, falla) VALUES (?, ?, ?, ?, ?)`;
+    const {
+        id_vehiculo,
+        id_creado_por,
+        id_empleado,
+        fecha_cita,
+        estado,
+        observaciones_tecnicas
+    } = req.body;
+    const querySql =
+        "INSERT INTO citas (id_vehiculo, id_creado_por, id_empleado, fecha_cita, estado, observaciones_tecnicas) VALUES (?, ?, ?, ?, ?, ?)";
     const [resultado] = await pool.query(querySql, [
-        nombre,
-        telefono,
-        email,
-        servicio,
-        falla
+        id_vehiculo,
+        id_creado_por,
+        id_empleado,
+        fecha_cita,
+        estado,
+        observaciones_tecnicas
     ]);
 
-    res.status(201).json({
+    return res.status(201).json({
         ok: true,
         id_cita: resultado.insertId
     });
 };
+
 export const obtenerCitaId = pool => async (req, res) => {
     const { id } = req.params;
-    const querySql = `SELECT * FROM citas WHERE id=?`;
+    const querySql = "SELECT * FROM citas WHERE id_cita = ?";
     const [resultado] = await pool.query(querySql, [id]);
 
-    if (rsultado.length === 0) {
-        res.status(404).json({
+    if (resultado.length === 0) {
+        return res.status(404).json({
             ok: false,
-            mensaje: `No se encontro ninguna ciya on ID: ${id} proporcionado.`
+            mensaje: `No se encontró ninguna cita con el ID: ${id} proporcionado.`
         });
     }
-    res.status(200).json({
+
+    return res.status(200).json({
         ok: true,
-        mensaje: resultado
+        datos: resultado[0]
     });
 };
+
 export const actualizarCitaFull = pool => async (req, res) => {
     const { id } = req.params;
-    const { nombre, telefono, email, servicio, falla } = req.body;
+    const {
+        id_vehiculo,
+        id_creado_por,
+        id_empleado,
+        fecha_cita,
+        estado,
+        observaciones_tecnicas
+    } = req.body;
     const querySql =
-        "UPDATE citas SET (nombre =?, telefono=?, email=?, servicio=?, falla=?) WHERE id =?";
+        "UPDATE citas SET id_vehiculo = ?, id_creado_por = ?, id_empleado = ?, fecha_cita = ?, estado = ?, observaciones_tecnicas = ? WHERE id_cita = ?";
     const [resultado] = await pool.query(querySql, [
-        nombre,
-        telefono,
-        email,
-        servicio,
-        falla,
+        id_vehiculo,
+        id_creado_por,
+        id_empleado,
+        fecha_cita,
+        estado,
+        observaciones_tecnicas,
         id
     ]);
+
     if (resultado.affectedRows === 0) {
-        res.status(404).json({
+        return res.status(404).json({
             ok: false,
-            mensaje: "Cita no actualizada, no se encontro ID${id}"
+            mensaje: `Cita no actualizada, no se encontró ID: ${id}`
         });
     }
-    res.status(200).json({
+
+    return res.status(200).json({
         ok: true,
-        mensaje: "Cita actualizada con exito"
+        mensaje: "Cita actualizada con éxito"
     });
 };
+
 export const actualizarCita = pool => async (req, res) => {
     const { id } = req.params;
-    const datosRecibidos = req.body;
-    if (object.keys(datosRecibidos).length === 0) {
-        res.status(200).json({
+    const datosRecibidos = req.body ?? {};
+    const llaves = Object.keys(datosRecibidos).filter(col =>
+        COLUMNAS_PERMITIDAS.includes(col)
+    );
+
+    if (llaves.length === 0) {
+        return res.status(400).json({
             ok: false,
-            mensaje: "Se necesita almenos un campo para actualizar."
+            mensaje: "Se necesita al menos un campo válido para actualizar."
         });
     }
-    const llave = Object.keys(datosRecibidos);
-    const fragmento = llave.map(nombreColumna => `$onombreColumna=?`).json(`,`);
-    const valor = Object.value(datosRecibidos);
-    const querySql = `UPDATE citas SET ${fragmento} WHERE id=?`;
-    const [resultado] = await pool.query(querySql, [valor, id]);
+
+    const fragmento = llaves
+        .map(nombreColumna => `${nombreColumna} = ?`)
+        .join(", ");
+    const valores = llaves.map(nombreColumna => datosRecibidos[nombreColumna]);
+    const querySql = `UPDATE citas SET ${fragmento} WHERE id_cita = ?`;
+    const [resultado] = await pool.query(querySql, [...valores, id]);
+
     if (resultado.affectedRows === 0) {
-        res.status(200).json({
+        return res.status(404).json({
             ok: false,
-            mensaje: `Actualizacion no exitosa`
+            mensaje: "Actualización no exitosa"
         });
     }
-    rea.status(200).json({
+
+    return res.status(200).json({
         ok: true,
-        mensaje: `Actualizacion exitosa`
+        mensaje: "Actualización exitosa"
     });
 };
+
 export const eliminarCita = pool => async (req, res) => {
     const { id } = req.params;
-    const [resultado] = await pool.query(`DEKETE FROM citas WHERE id=?`, [id]);
+    const [resultado] = await pool.query(
+        "DELETE FROM citas WHERE id_cita = ?",
+        [id]
+    );
+
     if (resultado.affectedRows === 0) {
-        res.statys(404).json({
+        return res.status(404).json({
             ok: false,
-            mensaje: `Cita no eliminada`
+            mensaje: "Cita no eliminada"
         });
     }
-    res.status(200).json({
+
+    return res.status(200).json({
         ok: true,
-        mensaje: `Cita eliminada con exito`
+        mensaje: "Cita eliminada con éxito"
     });
 };
