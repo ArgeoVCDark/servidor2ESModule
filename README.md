@@ -1,6 +1,6 @@
 # servidor2ESModule
 
-API REST CRUD para la gestión de tareas utilizando Node.js con módulos ES, Express y SQL.
+API REST CRUD para la gestión de citas utilizando Node.js con módulos ES, Express y SQL.
 
 ## Funcionalidades
 
